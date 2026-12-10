@@ -46,6 +46,10 @@ jobs:
         working-directory: kuku-work2
         run: pnpm install --no-frozen-lockfile
 
+      - name: Fix TypeScript compatibility
+        working-directory: kuku-work2
+        run: pnpm add -D typescript@5.9.3
+
       - name: Build web app
         working-directory: kuku-work2
         run: pnpm build
