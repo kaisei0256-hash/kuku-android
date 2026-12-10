@@ -1,0 +1,67 @@
+
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'kuku-android-ready.zip'
+      - '.github/workflows/android-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -o kuku-android-ready.zip
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.25.0 --activate
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        working-directory: kuku-work2
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web app
+        working-directory: kuku-work2
+        run: pnpm build
+
+      - name: Create Android project
+        working-directory: kuku-work2
+        run: pnpm exec cap add android
+
+      - name: Sync Android
+        working-directory: kuku-work2
+        run: pnpm exec cap sync android
+
+      - name: Build APK
+        working-directory: kuku-work2/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kuku-android-apk
+          path: kuku-work2/android/app/build/outputs/apk/debug/app-debug.apk
